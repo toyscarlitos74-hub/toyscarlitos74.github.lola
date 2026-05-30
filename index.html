@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>IntegraApp Pro - Integración por Partes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+        :root { --font-sans: 'Plus Jakarta Sans', sans-serif; --font-mono: 'JetBrains Mono', monospace; }
+        body { font-family: var(--font-sans); background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%); -webkit-tap-highlight-color: transparent; }
+        .font-mono-math { font-family: var(--font-mono); }
+    </style>
+</head>
+<body class="h-full flex flex-col antialiased text-slate-800">
+    <div class="flex-1 flex flex-col max-w-md mx-auto w-full bg-white shadow-2xl overflow-hidden relative border border-slate-100 md:my-4 md:rounded-3xl md:max-h-[880px]">
+        
+        <header class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between shadow-md shrink-0">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-gradient-to-tr from-amber-500 to-orange-600 rounded-xl flex items-center justify-center shadow-lg shadow-orange-500/20">
+                    <i class="ph-bold ph-layers text-xl text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-base font-bold tracking-tight">IntegraApp Pro</h1>
+                    <p class="text-[10px] text-amber-400 font-medium">Método de Integración por Partes</p>
+                </div>
+            </div>
+            <span class="text-[9px] bg-amber-500/20 text-amber-300 font-bold px-2 py-0.5 rounded-md border border-amber-500/30 uppercase tracking-wider">∫ u dv</span>
+        </header>
+
+        <main class="flex-1 overflow-y-auto px-5 py-6 flex flex-col gap-5">
+            <div class="bg-slate-50 border border-slate-200/60 rounded-2xl p-4 shadow-sm relative">
+                <div class="flex items-center justify-between mb-2">
+                    <label class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5"><i class="ph ph-function"></i> Estructura: x * e^(ax)</label>
+                    <span class="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-semibold font-mono-math">uv - ∫v du</span>
+                </div>
+                <div class="relative flex items-center mt-1">
+                    <span class="absolute left-3 text-2xl font-light text-slate-400 font-mono-math">∫</span>
+                    <input type="text" id="expression" value="x * e^(2x)" class="w-full pl-8 pr-20 py-3.5 rounded-xl border-2 border-slate-200 bg-white font-mono-math text-sm font-semibold text-slate-800 transition-all focus:outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 placeholder-slate-400 shadow-inner">
+                    <span class="absolute right-14 text-sm font-bold text-slate-400 font-mono-math">dx</span>
+                    <button id="btnCalculate" class="absolute right-2 w-10 h-10 bg-slate-800 hover:bg-slate-700 text-white rounded-lg flex items-center justify-center shadow-md cursor-pointer"><i class="ph-bold ph-arrow-right text-lg"></i></button>
+                </div>
+                
+                <div class="flex gap-1.5 mt-3 overflow-x-auto pb-1">
+                    <button onclick="loadExample('x * e^(2x)')" class="text-[10px] font-mono-math bg-white border border-slate-200 px-2.5 py-1 rounded-md text-slate-600 shadow-sm hover:bg-slate-100 transition whitespace-nowrap">Ejemplo 1</button>
+                    <button onclick="loadExample('x * e^(3x)')" class="text-[10px] font-mono-math bg-white border border-slate-200 px-2.5 py-1 rounded-md text-slate-600 shadow-sm hover:bg-slate-100 transition whitespace-nowrap">Ejemplo 2</button>
+                    <button onclick="appendTxt(' * ')" class="text-xs font-mono-math bg-white border border-slate-200 px-3 py-1 rounded-md text-slate-600 shadow-sm hover:bg-slate-100 transition">*</button>
+                    <button onclick="appendTxt('e^')" class="text-xs font-mono-math bg-white border border-slate-200 px-2.5 py-1 rounded-md text-slate-600 shadow-sm hover:bg-slate-100 transition">e^</button>
+                    <button onclick="clearInput()" class="text-xs font-medium bg-rose-50 border border-rose-100 px-2.5 py-1 rounded-md text-rose-600 ml-auto">Borrar</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div class="bg-slate-50 border border-slate-200/60 rounded-xl p-3 shadow-sm">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Asignamos u</span>
+                    <div id="outU" class="text-sm font-mono-math font-bold text-orange-600 mt-0.5">u = x</div>
+                </div>
+                <div class="bg-slate-50 border border-slate-200/60 rounded-xl p-3 shadow-sm">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Diferencial du</span>
+                    <div id="outDU" class="text-sm font-mono-math font-bold text-slate-600 mt-0.5">du = dx</div>
+                </div>
+                <div class="bg-slate-50 border border-slate-200/60 rounded-xl p-3 shadow-sm">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Asignamos dv</span>
+                    <div id="outDV" class="text-sm font-mono-math font-bold text-amber-600 mt-0.5">dv = e^(2x) dx</div>
+                </div>
+                <div class="bg-slate-50 border border-slate-200/60 rounded-xl p-3 shadow-sm">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Integramos v</span>
+                    <div id="outV" class="text-sm font-mono-math font-bold text-teal-600 mt-0.5">v = (e^(2x))/2</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-3">
+                <div class="bg-gradient-to-br from-amber-50 to-orange-50/30 border border-amber-200 rounded-2xl p-5 flex items-center justify-between shadow-sm relative overflow-hidden">
+                    <div class="absolute -right-2 -bottom-2 text-orange-100/30 text-7xl font-bold font-mono-math select-none pointer-events-none">+C</div>
+                    <div class="flex flex-col z-10 max-w-[85%]">
+                        <span class="text-[11px] font-bold text-orange-700 uppercase tracking-wider flex items-center gap-1"><i class="ph-bold ph-sparkle text-xs"></i> Solución Analítica F(x) + C</span>
+                        <div id="outIntegral" class="text-base font-mono-math font-extrabold text-slate-900 tracking-tight mt-1.5 break-words">...</div>
+                    </div>
+                    <button onclick="copyResult()" class="w-9 h-9 rounded-xl bg-white hover:bg-amber-100 text-orange-600 flex items-center justify-center border border-amber-200 cursor-pointer z-10 shrink-0 shadow-sm"><i id="copyIcon" class="ph-bold ph-copy text-base"></i></button>
+                </div>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col gap-4">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5"><i class="ph ph-chart-line-up"></i> Curva de la Primitiva</span>
+                    <div class="flex items-center gap-1 bg-slate-100 px-2 py-1 rounded-lg border border-slate-200/60">
+                        <span class="text-[10px] font-bold text-slate-400 font-mono-math">X:</span>
+                        <input type="number" id="inputMin" value="-1" class="w-8 bg-transparent text-center text-xs font-bold font-mono-math text-slate-600 focus:outline-none">
+                        <span class="text-[10px] text-slate-300">|</span>
+                        <input type="number" id="inputMax" value="2" class="w-8 bg-transparent text-center text-xs font-bold font-mono-math text-slate-600 focus:outline-none">
+                    </div>
+                </div>
+                <div class="w-full h-44 relative bg-slate-50 rounded-xl p-2 border border-slate-100"><canvas id="mathChart"></canvas></div>
+            </div>
+        </main>
+
+        <footer class="bg-slate-50 border-t border-slate-200/80 px-6 py-3 shrink-0 grid grid-cols-3 text-center">
+            <button onclick="updateApplication()" class="flex flex-col items-center gap-1 text-orange-600 font-semibold cursor-pointer"><i class="ph-fill ph-calculator text-xl"></i><span class="text-[10px]">Calcular</span></button>
+            <button onclick="alert('Fórmula por Partes:\n∫ u dv = u·v - ∫ v du\n\nConsejo: Usa ILATE para elegir u.')" class="flex flex-col items-center gap-1 text-slate-400 cursor-pointer"><i class="ph ph-book-open text-xl"></i><span class="text-[10px]">Fórmula</span></button>
+            <button onclick="resetApp()" class="flex flex-col items-center gap-1 text-slate-400 cursor-pointer"><i class="ph ph-arrows-counter-clockwise text-xl"></i><span class="text-[10px]">Reiniciar</span></button>
+        </footer>
+    </div>
+
+    <script>
+        let currentChart = null;
+
+        function updateApplication() {
+            const expInput = document.getElementById('expression').value.replace(/\s+/g, '');
+            const minX = parseFloat(document.getElementById('inputMin').value) || -1;
+            const maxX = parseFloat(document.getElementById('inputMax').value) || 2;
+
+            try {
+                // Regex para capturar la estructura: x * e^(ax)
+                // Espera formatos como x*e^(2x) o x*e^2x
+                const regex = /x\*e\^\(?(([0-9]+)x)\)?/;
+                const matches = expInput.match(regex);
+
+                if (!matches) {
+                    throw new Error("Formato inválido");
+                }
+
+                // Extrayendo la constante 'a' del exponente (ej: de "2x" extrae 2)
+                let a = parseInt(matches[2]); 
+
+                // Llenar tarjetas de desarrollo por partes
+                document.getElementById('outU').innerText = "u = x";
+                document.getElementById('outDU').innerText = "du = dx";
+                document.getElementById('outDV').innerText = `dv = e^(${a}x) dx`;
+                document.getElementById('outV').innerText = `v = (e^(${a}x)) / ${a}`;
+
+                // Construcción de la respuesta analítica integrada: (x*e^(ax))/a - (e^(ax))/a^2 + C
+                let a_cuadrado = a * a;
+                let resultadoText = `(x·e^(${a}x))/${a} - (e^(${a}x))/${a_cuadrado} + C`;
+                document.getElementById('outIntegral').innerText = resultadoText;
+
+                // Generación de vectores de datos para graficar la curva
+                const labels = [];
+                const dataIntegral = [];
+                const steps = 30;
+                const stepSize = (maxX - minX) / steps;
+
+                for (let i = 0; i <= steps; i++) {
+                    const x = minX + (i * stepSize);
+                    labels.push(x.toFixed(1));
+                    
+                    // Resolución de la función en el punto x
+                    let y = (x * Math.exp(a * x)) / a - (Math.exp(a * x)) / a_cuadrado;
+                    
+                    // Acotar valores extremos de la función exponencial para evitar romper Chart.js
+                    dataIntegral.push(isNaN(y) || !isFinite(y) ? 0 : y);
+                }
+
+                // Dibujar gráfica interactiva
+                const ctx = document.getElementById('mathChart').getContext('2d');
+                if (currentChart) currentChart.destroy();
+
+                currentChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{ 
+                            label: 'F(x)', 
+                            data: dataIntegral, 
+                            borderColor: '#ea580c', // orange-600
+                            backgroundColor: 'rgba(234, 88, 12, 0.03)', 
+                            borderWidth: 3, 
+                            pointRadius: 0, 
+                            fill: true, 
+                            tension: 0.25 
+                        }]
+                    },
+                    options: {
+                        responsive: true, 
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { grid: { display: false }, ticks: { maxTicksLimit: 6, font: { size: 10 } } },
+                            y: { grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } }
+                        }
+                    }
+                });
+
+            } catch (e) {
+                // Estado amigable de espera en caso de error o mientras el usuario escribe
+                document.getElementById('outU').innerText = "Esperando...";
+                document.getElementById('outDU').innerText = "Esperando...";
+                document.getElementById('outDV').innerText = "Esperando...";
+                document.getElementById('outV').innerText = "Esperando...";
+                document.getElementById('outIntegral').innerText = "Usa la forma: x * e^(ax)";
+                
+                if (currentChart) {
+                    currentChart.destroy();
+                    currentChart = null;
+                }
+            }
+        }
+
+        function appendTxt(txt) { 
+            const input = document.getElementById('expression'); 
+            input.value += txt; 
+            input.focus(); 
+            updateApplication();
+        }
+
+        function loadExample(exampleStr) {
+            document.getElementById('expression').value = exampleStr;
+            updateApplication();
+        }
+        
+        function clearInput() { 
+            document.getElementById('expression').value = ''; 
+            document.getElementById('expression').focus(); 
+        }
+        
+        function resetApp() { 
+            document.getElementById('expression').value = 'x * e^(2x)'; 
+            document.getElementById('inputMin').value = '-1'; 
+            document.getElementById('inputMax').value = '2'; 
+            updateApplication(); 
+        }
+
+        function copyResult() {
+            const resultText = document.getElementById('outIntegral').innerText;
+            navigator.clipboard.writeText(resultText).then(() => {
+                const icon = document.getElementById('copyIcon'); 
+                icon.className = "ph-bold ph-check text-orange-500";
+                setTimeout(() => { icon.className = "ph-bold ph-copy text-base"; }, 2000);
+            });
+        }
+
+        document.getElementById('btnCalculate').addEventListener('click', updateApplication);
+        document.getElementById('expression').addEventListener('keyup', updateApplication);
+        document.getElementById('inputMin').addEventListener('change', updateApplication);
+        document.getElementById('inputMax').addEventListener('change', updateApplication);
+        
+        window.onload = updateApplication;
+    </script>
+</body>
+</html>
